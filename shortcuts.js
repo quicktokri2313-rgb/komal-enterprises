@@ -120,173 +120,171 @@
 
     initPageSearchBarMultiDelete();
   });
- function openThreeDotPopup() {
-  const old = document.getElementById('komalThreeDotModal');
-  if (old) { old.remove(); return; }
+function openThreeDotPopup() {
+    const old = document.getElementById('komalThreeDotModal');
+    if (old) { old.remove(); return; }
 
-  let boxLimit = Number(localStorage.getItem('komal_low_box_limit') || 1);
-
-  const ov = document.createElement('div');
-  ov.id = 'komalThreeDotModal';
-  ov.className = 'no-print';
-  ov.style.cssText = 'position:fixed; inset:0; background:rgba(41,16,4,0.48); z-index:2147483647; display:flex; justify-content:flex-end;';
-  ov.onclick = e => { if (e.target === ov) ov.remove(); };
-
-  ov.innerHTML = `
-    <div id="komalUnifiedSlider" style="width:92%; max-width:380px; height:100dvh; background:#fdf4ef; border-left:3px solid #ff9900; display:flex; flex-direction:column; box-shadow:-8px 0 28px rgba(0,0,0,0.3); box-sizing:border-box; animation:komalSlideIn 0.24s ease-out;">
-      <style>
-        @keyframes komalSlideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
-      </style>
-
-     <header style="background:#ff9900; color:#111827; padding:13px 16px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
-        <strong style="font-size:16px; font-weight:900;">⚙️ Komal Enterprises</strong>
-        <button type="button" onclick="document.getElementById('komalThreeDotModal').remove()" style="background:#ffffff; color:#dc2626; border:none; border-radius:8px; padding:4px 10px; font-weight:900; font-size:14px; cursor:pointer;">✕</button>
-      </header>
-
-      <nav style="display:flex; gap:8px; padding:10px 12px; background:#fffaf7; border-bottom:1.5px solid #f3c3a0; flex-shrink:0;">
-        <button type="button" id="kTabLowStockBtn" style="flex:1; padding:9px 8px; border-radius:10px; border:2px solid #ff9900; background:#ff9900; color:#111827; font-weight:900; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
-          📦 कम स्टॉक <span id="kSliderLowBadge" style="background:#dc2626; color:#fff; padding:1px 7px; border-radius:999px; font-size:11px;">0</span>
-        </button>
-        <button type="button" id="kTabToolsBtn" style="flex:1; padding:9px 8px; border-radius:10px; border:2px solid #f3c3a0; background:#ffffff; color:#7c2d12; font-weight:900; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
-          ⚙️ Tools
-        </button>
-      </nav>
-
-      <section style="flex:1; overflow-y:auto; padding:12px;">
-
-        <div id="kPanelLowStock" style="display:flex; flex-direction:column; gap:8px;">
-          <input type="text" id="kLowStockSearch" placeholder="🔍 कोई भी प्रोडक्ट खोजें..." style="width:100%; box-sizing:border-box; padding:9px 12px; border:1.5px solid #f3c3a0; border-radius:10px; font-size:13.5px; font-weight:700; outline:none; background:#fff;">
-
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800; color:#7c2d12; background:#fffaf7; padding:7px 10px; border-radius:9px; border:1px solid #f3c3a0;">
-            <span>कितने Box से कम लाल दिखाएं:</span>
-            <div style="display:flex; align-items:center; gap:5px;">
-              <input type="number" id="kLowBoxLimitInp" value="${boxLimit}" min="0" step="0.5" style="width:54px; padding:3px 5px; border:1.5px solid #ff9900; border-radius:7px; text-align:center; font-weight:900; font-size:12.5px;">
-              <span>Box से कम</span>
-            </div>
-          </div>
-
-          <div id="kLowStockList" style="display:flex; flex-direction:column; gap:7px;"></div>
-        </div>
-
-        <div id="kPanelTools" style="display:none; flex-direction:column; gap:7px;">
-          <div id="kToolsListWrap" style="display:flex; flex-direction:column; gap:7px;">
-            <button type="button" onclick="window.performUndo && window.performUndo()" style="text-align:left; padding:9px 11px; border-radius:10px; border:1.5px solid #f3c3a0; background:#fff; font-weight:bold; font-size:13px; color:#291004; cursor:pointer;">↩ Undo Last Change (Ctrl+Z)</button>
-            <button type="button" onclick="exportKomalBackup()" style="text-align:left; padding:9px 11px; border-radius:10px; border:1.5px solid #86efac; background:#f0fdf4; font-weight:bold; font-size:13px; color:#15803d; cursor:pointer;">💾 Full Backup Download करें</button>
-            <button type="button" onclick="triggerKomalRestore()" style="text-align:left; padding:9px 11px; border-radius:10px; border:1.5px solid #93c5fd; background:#eff6ff; font-weight:bold; font-size:13px; color:#1d4ed8; cursor:pointer;">📂 Backup से डेटा Restore करें</button>
-            <button type="button" onclick="document.getElementById('komalThreeDotModal').remove(); openSelectiveDeleteModal();" style="text-align:left; padding:9px 11px; border-radius:10px; border:1.5px solid #fca5a5; background:#fef2f2; font-weight:bold; font-size:13px; color:#b91c1c; cursor:pointer;">🗑️ चुनकर या All Data Delete करें</button>
-            <button type="button" onclick="document.getElementById('komalThreeDotModal').remove(); openChangePinModal();" style="text-align:left; padding:9px 11px; border-radius:10px; border:1.5px solid #fdba74; background:#fff7ed; font-weight:bold; font-size:13px; color:#9a3412; cursor:pointer;">🔑 Security PIN बदलें</button>
-            <button type="button" onclick="document.getElementById('komalThreeDotModal').remove(); openShortcutHelpModal();" style="display:${window.innerWidth > 768 ? 'block' : 'none'}; text-align:left; padding:9px 11px; border-radius:10px; border:1.5px solid #f3c3a0; background:#fffaf7; font-weight:bold; font-size:13px; color:#7c2d12; cursor:pointer;">⌨️ Shortcuts देखें व नया जोड़ें (F1)</button>
-            <button type="button" onclick="document.getElementById('komalThreeDotModal').remove(); if(window.lockShopApp) lockShopApp();" style="text-align:left; padding:9px 11px; border-radius:10px; border:1.5px solid #fca5a5; background:#fee2e2; font-weight:bold; font-size:13px; color:#dc2626; cursor:pointer;">🔒 ऐप तुरंत Lock करें</button>
-          </div>
-        </div>
-
-      </section>
-
-      <footer style="padding:10px 12px; background:#fff; border-top:1.5px solid #f3c3a0; flex-shrink:0;">
-        <a href="stock.html" style="display:block; text-align:center; background:linear-gradient(135deg,#ff9900,#f59e0b); color:#111827; text-decoration:none; padding:9px; border-radius:10px; font-weight:900; font-size:13px;">📦 पूरा Stock पेज खोलें</a>
-      </footer>
-    </div>
-  `;
-
-  document.body.appendChild(ov);
-  const tabStockBtn = document.getElementById('kTabLowStockBtn');
-  const tabToolsBtn = document.getElementById('kTabToolsBtn');
-  const panelStock = document.getElementById('kPanelLowStock');
-  const panelTools = document.getElementById('kPanelTools');
-  const toolsListWrap = document.getElementById('kToolsListWrap');
-
-  const syncMover = setInterval(() => {
-    const syncSec = document.getElementById('komalSyncMenuSection');
-    if (syncSec && toolsListWrap && syncSec.parentNode !== toolsListWrap) {
-      toolsListWrap.appendChild(syncSec);
-      clearInterval(syncMover);
-    }
-    if (!document.getElementById('komalThreeDotModal')) clearInterval(syncMover);
-  }, 150);
-
-  function switchSliderTab(tab) {
-    const isStock = (tab === 'stock');
-    panelStock.style.display = isStock ? 'flex' : 'none';
-    panelTools.style.display = isStock ? 'none' : 'flex';
-
-    tabStockBtn.style.background = isStock ? '#ff9900' : '#ffffff';
-    tabStockBtn.style.color = isStock ? '#111827' : '#7c2d12';
-    tabStockBtn.style.borderColor = isStock ? '#ff9900' : '#f3c3a0';
-
-    tabToolsBtn.style.background = !isStock ? '#ff9900' : '#ffffff';
-    tabToolsBtn.style.color = !isStock ? '#111827' : '#7c2d12';
-    tabToolsBtn.style.borderColor = !isStock ? '#ff9900' : '#f3c3a0';
-  }
-
-  tabStockBtn.onclick = () => switchSliderTab('stock');
-  tabToolsBtn.onclick = () => switchSliderTab('tools');
-
-  const searchInp = document.getElementById('kLowStockSearch');
-  const limitInp = document.getElementById('kLowBoxLimitInp');
-  const listBox = document.getElementById('kLowStockList');
-  const badgeEl = document.getElementById('kSliderLowBadge');
-
-  function renderSliderStock() {
-    let items = [];
-    try {
-      const list = JSON.parse(localStorage.getItem('komal_stock_v2') || '[]');
-      items = list.map(item => {
-        const name = String(item.name || item.itemName || item.product || item.item || 'Unnamed Item').trim();
-        const qty = Number(item.qty ?? item.stock ?? item.quantity ?? item.balQty ?? 0);
-        const boxSize = Number(item.boxSize || 0);
-        const minQty = boxSize > 0 ? (boxLimit * boxSize) : 5;
-        const isLow = (qty <= 0) || (qty < minQty);
-        return { name, qty, boxSize, isLow };
-      }).filter(x => x.name).sort((a, b) => {
-        if (a.isLow !== b.isLow) return a.isLow ? -1 : 1;
-        return a.qty - b.qty;
-      });
-    } catch (e) {}
-
-    const lowCount = items.filter(x => x.isLow).length;
-    badgeEl.innerText = lowCount;
-    badgeEl.style.background = lowCount > 0 ? '#dc2626' : '#16a34a';
-
-    const q = (searchInp.value || '').trim().toLowerCase();
-    const filtered = q ? items.filter(x => x.name.toLowerCase().includes(q)) : items;
-
-    if (filtered.length === 0) {
-      listBox.innerHTML = `<div style="text-align:center; padding:20px 10px; color:#7c2d12; font-weight:800; font-size:13px; background:#fff; border-radius:10px; border:1px solid #f3c3a0;">गोदाम में कोई प्रोडक्ट नहीं मिला।</div>`;
-      return;
+    if (!document.getElementById('komalSliderLockStyle')) {
+        const st = document.createElement('style');
+        st.id = 'komalSliderLockStyle';
+        st.textContent = [
+            '#komalThreeDotModal { position:fixed !important; inset:0 !important; width:100% !important; height:100% !important; background:rgba(41,16,4,0.48) !important; z-index:2147483647 !important; display:block !important; margin:0 !important; padding:0 !important; }',
+            '#komalThreeDotModal * { box-sizing:border-box !important; transition:none !important; animation:none !important; }',
+            '#komalUnifiedSlider { position:fixed !important; top:0 !important; right:0 !important; width:92% !important; max-width:380px !important; height:100% !important; background:#fdf4ef !important; border-left:3px solid #ff9900 !important; display:flex !important; flex-direction:column !important; box-shadow:-8px 0 28px rgba(0,0,0,0.3) !important; margin:0 !important; padding:0 !important; }'
+        ].join(' ');
+        document.head.appendChild(st);
     }
 
-    listBox.innerHTML = filtered.map(it => {
-      const isZero = it.qty <= 0;
-      const bTag = (it.boxSize > 0 && it.qty >= it.boxSize)
-        ? ` (${Math.floor(it.qty / it.boxSize)}b${it.qty % it.boxSize > 0 ? '+' + (it.qty % it.boxSize) : ''})`
-        : (it.boxSize > 0 ? ' (<1 Box)' : '');
-      const cardBg = it.isLow ? '#fef2f2' : '#ffffff';
-      const cardBorder = it.isLow ? '#fca5a5' : '#bbf7d0';
-      const badgeBg = it.isLow ? '#fee2e2' : '#dcfce7';
-      const badgeColor = it.isLow ? '#dc2626' : '#15803d';
-      const badgeBorder = it.isLow ? '#fca5a5' : '#86efac';
+    const mk = (t, css, txt) => {
+        const e = document.createElement(t);
+        if (css) e.style.cssText = css;
+        if (txt !== undefined) e.textContent = txt;
+        return e;
+    };
 
-      return `
-        <div style="background:${cardBg}; border:1.5px solid ${cardBorder}; border-left:5px solid ${badgeColor}; border-radius:11px; padding:9px 11px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div>
-            <div style="font-size:13.5px; font-weight:900; color:${it.isLow ? '#991b1b' : '#291004'};">${it.isLow ? '🔴 ' : '🟢 '}${it.name}</div>
-            ${it.boxSize > 0 ? `<div style="font-size:11.5px; font-weight:700; color:#7c2d12; margin-top:2px;">1 Box = ${it.boxSize}</div>` : ''}
-          </div>
-          <div style="background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; padding:4px 9px; border-radius:8px; font-size:12px; font-weight:900; white-space:nowrap;">
-            ${isZero ? '0 (ख़त्म)' : (it.isLow ? 'कम: ' : 'स्टॉक: ') + it.qty + bTag}
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
+    let boxLimit = Number(localStorage.getItem('komal_low_box_limit') || 1);
+    const ov = mk('div', '', '');
+    ov.id = 'komalThreeDotModal';
+    ov.className = 'no-print';
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
 
-  searchInp.oninput = renderSliderStock;
-  limitInp.oninput = () => {
-    boxLimit = Math.max(0, Number(limitInp.value || 0));
-    localStorage.setItem('komal_low_box_limit', String(boxLimit));
-    renderSliderStock();
-  };
-  renderSliderStock();
+    const slider = mk('div', '', '');
+    slider.id = 'komalUnifiedSlider';
+
+    const hd = mk('div', 'background:#ff9900; color:#111827; padding:13px 16px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; width:100%;');
+    hd.appendChild(mk('strong', 'font-size:16px; font-weight:900;', '⚙️ Komal Enterprises'));
+    const closeBtn = mk('button', 'background:#ffffff; color:#dc2626; border:none; border-radius:8px; padding:4px 10px; font-weight:900; font-size:14px; cursor:pointer;', '✕');
+    closeBtn.type = 'button';
+    closeBtn.onclick = () => ov.remove();
+    hd.appendChild(closeBtn);
+
+    const nav = mk('div', 'display:flex; gap:8px; padding:10px 12px; background:#fffaf7; border-bottom:1.5px solid #f3c3a0; flex-shrink:0; width:100%;');
+    const tabStockBtn = mk('button', 'flex:1; padding:9px 8px; border-radius:10px; border:2px solid #ff9900; background:#ff9900; color:#111827; font-weight:900; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;', '📦 कम स्टॉक ');
+    tabStockBtn.type = 'button';
+    const badgeEl = mk('span', 'background:#dc2626; color:#fff; padding:1px 7px; border-radius:999px; font-size:11px;', '0');
+    tabStockBtn.appendChild(badgeEl);
+
+    const tabToolsBtn = mk('button', 'flex:1; padding:9px 8px; border-radius:10px; border:2px solid #f3c3a0; background:#ffffff; color:#7c2d12; font-weight:900; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;', '⚙️ Tools');
+    tabToolsBtn.type = 'button';
+    nav.appendChild(tabStockBtn);
+    nav.appendChild(tabToolsBtn);
+    const sec = mk('div', 'flex:1; overflow-y:auto; padding:12px; width:100%;');
+    const panelStock = mk('div', 'display:flex; flex-direction:column; gap:8px;');
+    const searchInp = mk('input', 'width:100%; padding:9px 12px; border:1.5px solid #f3c3a0; border-radius:10px; font-size:13.5px; font-weight:700; outline:none; background:#fff;');
+    searchInp.type = 'text';
+    searchInp.placeholder = '🔍 कोई भी प्रोडक्ट खोजें...';
+
+    const limitRow = mk('div', 'display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800; color:#7c2d12; background:#fffaf7; padding:7px 10px; border-radius:9px; border:1px solid #f3c3a0;');
+    limitRow.appendChild(mk('span', '', 'कितने Box से कम लाल दिखाएं:'));
+    const limitRight = mk('div', 'display:flex; align-items:center; gap:5px;');
+    const limitInp = mk('input', 'width:54px; padding:3px 5px; border:1.5px solid #ff9900; border-radius:7px; text-align:center; font-weight:900; font-size:12.5px;');
+    limitInp.type = 'number'; limitInp.value = boxLimit; limitInp.min = '0'; limitInp.step = '0.5';
+    limitRight.appendChild(limitInp);
+    limitRight.appendChild(mk('span', '', 'Box से कम'));
+    limitRow.appendChild(limitRight);
+
+    const listBox = mk('div', 'display:flex; flex-direction:column; gap:7px;');
+    panelStock.appendChild(searchInp);
+    panelStock.appendChild(limitRow);
+    panelStock.appendChild(listBox);
+
+    const panelTools = mk('div', 'display:none; flex-direction:column; gap:7px;');
+    const toolsListWrap = mk('div', 'display:flex; flex-direction:column; gap:7px;');
+    toolsListWrap.id = 'kToolsListWrap';
+
+    const addTool = (txt, bg, brd, col, fn, hideMob) => {
+        const b = mk('button', 'text-align:left; padding:9px 11px; border-radius:10px; border:1.5px solid ' + brd + '; background:' + bg + '; font-weight:bold; font-size:13px; color:' + col + '; cursor:pointer; width:100%;' + (hideMob && window.innerWidth <= 768 ? ' display:none;' : ''), txt);
+        b.type = 'button'; b.onclick = fn;
+        toolsListWrap.appendChild(b);
+    };
+
+    addTool('↩ Undo Last Change (Ctrl+Z)', '#fff', '#f3c3a0', '#291004', () => { if (window.performUndo) window.performUndo(); });
+    addTool('💾 Full Backup Download करें', '#f0fdf4', '#86efac', '#15803d', () => exportKomalBackup());
+    addTool('📂 Backup से डेटा Restore करें', '#eff6ff', '#93c5fd', '#1d4ed8', () => triggerKomalRestore());
+    addTool('♻️ Recycle Bin (डिलीट डेटा वापस लाएं)', '#f0fdf4', '#86efac', '#15803d', () => { if (typeof window.openKomalRecycleBin === 'function') window.openKomalRecycleBin();else alert('⚠️ कृपया पहले Admin Mode सेट करें या लाइव साइट खोलें!');});
+    addTool('🗑️ चुनकर या All Data Delete करें', '#fef2f2', '#fca5a5', '#b91c1c', () => { ov.remove(); openSelectiveDeleteModal(); });
+    addTool('🔑 Security PIN बदलें', '#fff7ed', '#fdba74', '#9a3412', () => { ov.remove(); openChangePinModal(); });
+    addTool('⌨️ Shortcuts देखें व नया जोड़ें (F1)', '#fffaf7', '#f3c3a0', '#7c2d12', () => { ov.remove(); openShortcutHelpModal(); }, true);
+    addTool('🔒 ऐप तुरंत Lock करें', '#fee2e2', '#fca5a5', '#dc2626', () => { ov.remove(); if (window.lockShopApp) lockShopApp(); });
+    addTool('📋 Live Activity Log (सबकी हरकतें देखें)', '#fff7ed', '#ff9900', '#9a3412', () => {if (typeof window.openKomalActivityLog === 'function') window.openKomalActivityLog();else alert('⚠️ कृपया पहले Admin Mode सेट करें या लाइव साइट खोलें!');});
+    addTool('⚙️ Admin / Device Role सेट करें', '#fffaf7', '#fdba74', '#7c2d12', () => {if (typeof window.openKomalRoleSetup === 'function') window.openKomalRoleSetup();else alert('⚠️ कृपया लाइव वेबसाइट (GitHub) पर खोलें!');});
+
+    const devRole = localStorage.getItem('komal_device_role') || 'mobile';
+    const devName = localStorage.getItem('komal_device_name') || 'Office-PC';
+    const isOn = navigator.onLine;
+    const syncStatusBox = mk('div', 'background:#ffffff; padding:8px 11px; border-radius:10px; border:1.5px solid #f3c3a0; font-size:12.5px; font-weight:800; color:#291004; display:flex; justify-content:space-between; align-items:center; width:100%;');
+    syncStatusBox.appendChild(mk('span', '', (devRole === 'admin' ? '👑 ' : '📱 ') + devName + (devRole === 'admin' ? ' (Admin PC)' : ' (Limited)')));
+    const dotSpan = mk('span', 'color:' + (isOn ? '#16a34a' : '#dc2626') + '; font-weight:900;', isOn ? '● Live Sync' : '● Offline');
+    dotSpan.id = 'komalSyncDot';
+    syncStatusBox.appendChild(dotSpan);
+    toolsListWrap.appendChild(syncStatusBox);
+
+    panelTools.appendChild(toolsListWrap);
+    sec.appendChild(panelStock);
+    sec.appendChild(panelTools);
+
+    const ft = mk('div', 'padding:10px 12px; background:#fff; border-top:1.5px solid #f3c3a0; flex-shrink:0; width:100%;');
+    const stockA = mk('a', 'display:block; text-align:center; background:linear-gradient(135deg,#ff9900,#f59e0b); color:#111827; text-decoration:none; padding:9px; border-radius:10px; font-weight:900; font-size:13px;', '📦 पूरा Stock पेज खोलें');
+    stockA.href = 'stock.html';
+    ft.appendChild(stockA);
+
+    slider.appendChild(hd); slider.appendChild(nav); slider.appendChild(sec); slider.appendChild(ft);
+    ov.appendChild(slider);
+    document.body.appendChild(ov);
+    const switchTab = (tab) => {
+        const isS = (tab === 'stock');
+        panelStock.style.display = isS ? 'flex' : 'none';
+        panelTools.style.display = isS ? 'none' : 'flex';
+        tabStockBtn.style.background = isS ? '#ff9900' : '#ffffff';
+        tabStockBtn.style.color = isS ? '#111827' : '#7c2d12';
+        tabStockBtn.style.borderColor = isS ? '#ff9900' : '#f3c3a0';
+        tabToolsBtn.style.background = !isS ? '#ff9900' : '#ffffff';
+        tabToolsBtn.style.color = !isS ? '#111827' : '#7c2d12';
+        tabToolsBtn.style.borderColor = !isS ? '#ff9900' : '#f3c3a0';
+    };
+    tabStockBtn.onclick = () => switchTab('stock');
+    tabToolsBtn.onclick = () => switchTab('tools');
+
+    const renderStock = () => {
+        if (!document.getElementById('komalThreeDotModal')) return;
+        let items = new Array();
+        try {
+            const raw = localStorage.getItem('komal_stock_v2');
+            const list = raw ? JSON.parse(raw) : new Array();
+            items = list.map(it => {
+                const name = String(it.name || it.itemName || it.product || it.item || 'Unnamed').trim();
+                const qty = Number(it.qty !== undefined ? it.qty : (it.stock !== undefined ? it.stock : (it.quantity || 0)));
+                const boxSize = Number(it.boxSize || 0);
+                const minQty = boxSize > 0 ? (boxLimit * boxSize) : 5;
+                return { name, qty, boxSize, isLow: (qty <= 0) || (qty < minQty) };
+            }).filter(x => x.name).sort((a, b) => (a.isLow !== b.isLow ? (a.isLow ? -1 : 1) : a.qty - b.qty));
+        } catch (e) {}
+
+        const lowCnt = items.filter(x => x.isLow).length;
+        badgeEl.textContent = lowCnt;
+        badgeEl.style.background = lowCnt > 0 ? '#dc2626' : '#16a34a';
+
+        const q = (searchInp.value || '').trim().toLowerCase();
+        const filtered = q ? items.filter(x => x.name.toLowerCase().includes(q)) : items;
+        listBox.innerHTML = '';
+        if (!filtered.length) {
+            listBox.appendChild(mk('div', 'text-align:center; padding:20px 10px; color:#7c2d12; font-weight:800; font-size:13px; background:#fff; border-radius:10px; border:1px solid #f3c3a0;', 'गोदाम में कोई प्रोडक्ट नहीं मिला।'));
+            return;
+        }
+        filtered.forEach(it => {
+            const bTag = (it.boxSize > 0 && it.qty >= it.boxSize) ? ' (' + Math.floor(it.qty / it.boxSize) + 'b' + (it.qty % it.boxSize > 0 ? '+' + (it.qty % it.boxSize) : '') + ')' : (it.boxSize > 0 ? ' (<1 Box)' : '');
+            const c = mk('div', 'background:' + (it.isLow ? '#fef2f2' : '#fff') + '; border:1.5px solid ' + (it.isLow ? '#fca5a5' : '#bbf7d0') + '; border-left:5px solid ' + (it.isLow ? '#dc2626' : '#15803d') + '; border-radius:11px; padding:9px 11px; display:flex; justify-content:space-between; align-items:center; gap:8px;');
+            const lf = mk('div', '', '');
+            lf.appendChild(mk('div', 'font-size:13.5px; font-weight:900; color:' + (it.isLow ? '#991b1b' : '#291004') + ';', (it.isLow ? '🔴 ' : '🟢 ') + it.name));
+            if (it.boxSize > 0) lf.appendChild(mk('div', 'font-size:11.5px; font-weight:700; color:#7c2d12; margin-top:2px;', '1 Box = ' + it.boxSize));
+            const rt = mk('div', 'background:' + (it.isLow ? '#fee2e2' : '#dcfce7') + '; color:' + (it.isLow ? '#dc2626' : '#15803d') + '; border:1px solid ' + (it.isLow ? '#fca5a5' : '#86efac') + '; padding:4px 9px; border-radius:8px; font-size:12px; font-weight:900; white-space:nowrap;', it.qty <= 0 ? '0 (ख़त्म)' : (it.isLow ? 'कम: ' : 'स्टॉक: ') + it.qty + bTag);
+            c.appendChild(lf); c.appendChild(rt); listBox.appendChild(c);
+        });
+    };
+    searchInp.oninput = renderStock;
+    limitInp.oninput = () => { boxLimit = Math.max(0, Number(limitInp.value || 0)); localStorage.setItem('komal_low_box_limit', String(boxLimit)); renderStock(); };
+    renderStock();
+    window.addEventListener('komal-cloud-updated', renderStock);
 }
 
 
@@ -394,38 +392,72 @@
     };
   };
 
-  window.exportKomalBackup = function() {
-    const data = {
-      sales: JSON.parse(localStorage.getItem('komal_sales_history') || '[]'),
-      purchase: JSON.parse(localStorage.getItem('komal_Purchase_history') || '[]'),
-      stock: JSON.parse(localStorage.getItem('komal_stock_v2') || '[]'),
-      payments: JSON.parse(localStorage.getItem('komal_khata_payments') || '[]')
-    };
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    a.download = `Komal_Enterprises_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-  };
+ window.exportKomalBackup = function() {
+    try {
+        const allData = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k !== 'komal_deleted_ids' && k !== 'komal_recycle_bin') allData[k] = localStorage.getItem(k);
+        }
+        const getL = k => { try { return JSON.parse(localStorage.getItem(k)) || new Array(); } catch (e) { return new Array(); } };
+        const obj = { app: 'Komal_Enterprises', date: new Date().toISOString(), fullStorage: allData, sales: getL('komal_sales_history'), purchase: getL('komal_Purchase_history'), stock: getL('komal_stock_v2'), payments: getL('komal_khata_payments') };
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
+        a.download = 'Komal_Enterprises_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click();
+        setTimeout(() => document.body.removeChild(a), 1500);
+        alert('✅ पूरा बैकअप डाउनलोड हो गया है!');
+    } catch (e) { alert('❌ बैकअप बनाने में समस्या आई!'); }
+};
 
-  window.triggerKomalRestore = function() {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
-    inp.onchange = function(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (parsed.sales) localStorage.setItem('komal_sales_history', JSON.stringify(parsed.sales));
-          if (parsed.purchase) localStorage.setItem('komal_Purchase_history', JSON.stringify(parsed.purchase));
-          if (parsed.stock) localStorage.setItem('komal_stock_v2', JSON.stringify(parsed.stock));
-          if (parsed.payments) localStorage.setItem('komal_khata_payments', JSON.stringify(parsed.payments));
-          alert('✅ पूरा बैकअप Restore हो गया!'); setTimeout(() => location.reload(), 1000);
-        } catch (err) { alert('❌ यह सही बैकअप फ़ाइल नहीं है!'); }
-      };
-      reader.readAsText(file);
+window.triggerKomalRestore = function() {
+    const old = document.getElementById('komalHiddenRestoreInp');
+    if (old) old.remove();
+    const inp = document.createElement('input');
+    inp.id = 'komalHiddenRestoreInp'; inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.style.cssText = 'position:fixed; top:-100px; left:-100px; opacity:0;';
+    document.body.appendChild(inp);
+    inp.onchange = async function(e) {
+        const file = e.target.files && e.target.files.item(0);
+        if (!file) { inp.remove(); return; }
+        const reader = new FileReader();
+        reader.onload = async function(ev) {
+            try {
+                const parsed = JSON.parse(ev.target.result);
+                let cnt = 0;
+                window.__isUndoingOrRestoring = true;
+                localStorage.removeItem('komal_deleted_ids');
+                localStorage.removeItem('komal_recycle_bin');
+                const stamp = arr => Array.isArray(arr) ? arr.map(x => Object.assign({}, x, { _ts: Date.now() + 15000 })) : new Array();
+
+                if (parsed.fullStorage && typeof parsed.fullStorage === 'object') {
+                    Object.keys(parsed.fullStorage).forEach(k => {
+                        if (k === 'komal_deleted_ids' || k === 'komal_recycle_bin') return;
+                        let val = parsed.fullStorage[k];
+                        if (val !== null) {
+                            try { const a = JSON.parse(val); if (Array.isArray(a)) val = JSON.stringify(stamp(a)); } catch (err) {}
+                            localStorage.setItem(k, val); cnt++;
+                        }
+                    });
+                } else {
+                    if (Array.isArray(parsed.sales)) { localStorage.setItem('komal_sales_history', JSON.stringify(stamp(parsed.sales))); cnt++; }
+                    if (Array.isArray(parsed.purchase)) { localStorage.setItem('komal_Purchase_history', JSON.stringify(stamp(parsed.purchase))); cnt++; }
+                    if (Array.isArray(parsed.stock)) { localStorage.setItem('komal_stock_v2', JSON.stringify(stamp(parsed.stock))); cnt++; }
+                    if (Array.isArray(parsed.payments)) { localStorage.setItem('komal_khata_payments', JSON.stringify(stamp(parsed.payments))); cnt++; }
+                }
+                inp.remove();
+                if (!cnt) { window.__isUndoingOrRestoring = false; alert('⚠️ इस फ़ाइल में कोई डेटा नहीं मिला!'); return; }
+                if (typeof window.pushRestoredDataToCloud === 'function') await window.pushRestoredDataToCloud();
+                alert('✅ पूरा डेटा सफलतापूर्वक Restore और Cloud पर Save हो गया!');
+                setTimeout(() => location.reload(), 1000);
+            } catch (err) { window.__isUndoingOrRestoring = false; inp.remove(); alert('❌ यह सही बैकअप फ़ाइल नहीं है!'); }
+        };
+        reader.readAsText(file);
     };
     inp.click();
-  };
+};
+
   // 5. SEARCH BAR THREE-DOT (⋮) MULTI-SELECT, DATE-WISE & CONTACT DELETE CONTROL
   function initPageSearchBarMultiDelete() {
     const p = window.location.pathname.toLowerCase();
@@ -838,6 +870,7 @@
       });
     });
   })();
+
 
 
 })();
