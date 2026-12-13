@@ -19,26 +19,38 @@
   // 2. Keyboard Shortcuts
   const CUSTOM_SC_KEY = 'komal_custom_shortcuts_v1';
   function getCustomShortcuts() { try { return JSON.parse(localStorage.getItem(CUSTOM_SC_KEY) || '[]'); } catch (e) { return []; } }
-  function runShortcutAction(act) {
-    if (act === 'home') window.location.href = 'index.html';
-    else if (act === 'sales') window.location.href = 'sales.html';
-    else if (act === 'purchase') window.location.href = 'Purchase.html';
-    else if (act === 'stock') window.location.href = 'stock.html';
-    else if (act === 'statement') window.location.href = 's.html';
-    else if (act === 'contacts') window.location.href = 'contacts.html';
-    else if (act === 'record') window.location.href = 'record.html';
-    else if (act === 'overview') window.location.href = 'overview.html';
-    else if (act === 'tools') openThreeDotPopup();
-    else if (act === 'newbill' && typeof resetBill === 'function') resetBill();
-    else if (act === 'addrow' && typeof addRow === 'function') addRow();
-    else if (act === 'save') {
-      if (typeof saveBill === 'function') saveBill();
-      else if (typeof savePurchaseBill === 'function') savePurchaseBill();
-      else if (typeof saveStmtPayment === 'function') saveStmtPayment();
+function runShortcutAction(act) {
+    const a = String(act || '').trim().toLowerCase();
+    if (a.includes('back') || a.includes('वापस')) { window.history.back(); return; }
+    if (a.includes('home') || a.includes('मेनू')) { window.location.href = 'index.html'; return; }
+    if (a.includes('sales hist')) { window.location.href = 'sales history.html'; return; }
+    if (a.includes('purchase hist')) { window.location.href = 'Purchase History.html'; return; }
+    if (a === 'sales' || a.startsWith('sales ')) { window.location.href = 'sales.html'; return; }
+    if (a === 'purchase' || a.startsWith('purchase ')) { window.location.href = 'Purchase.html'; return; }
+    if (a.includes('stock')) { window.location.href = 'stock.html'; return; }
+    if (a.includes('statement')) { window.location.href = 's.html'; return; }
+    if (a.includes('contacts')) { window.location.href = 'contacts.html'; return; }
+    if (a.includes('record')) { window.location.href = 'record.html'; return; }
+    if (a.includes('overview')) { window.location.href = 'overview.html'; return; }
+    if (a.includes('analytics')) { window.location.href = 'analytics.html'; return; }
+    if (a.includes('tools') || a.includes('three-dot')) { openThreeDotPopup(); return; }
+    if (a.includes('newbill') || a.includes('new bill') || a.includes('नया')) { if (typeof resetBill === 'function') resetBill(); return; }
+    if (a.includes('addrow') || a.includes('add row') || a.includes('लाइन')) { if (typeof addRow === 'function') addRow(); return; }
+    if (a.includes('save') && !a.includes('print')) {
+        if (typeof saveBill === 'function') saveBill();
+        else if (typeof savePurchaseBill === 'function') savePurchaseBill();
+        else if (typeof saveStmtPayment === 'function') saveStmtPayment();
+        return;
     }
-    else if (act === 'print') { if (typeof saveAndPrint === 'function') saveAndPrint(); else window.print(); }
-    else if (act === 'lock' && typeof window.lockShopApp === 'function') window.lockShopApp();
-  }
+    if (a.includes('print')) { if (typeof saveAndPrint === 'function') saveAndPrint(); else window.print(); return; }
+    if (a.includes('lock')) { if (typeof window.lockShopApp === 'function') window.lockShopApp(); return; }
+
+    // यदि आपने किसी भी बटन का नाम खुद टाइप किया है, तो स्क्रीन पर उसे ढूंढकर दबाएगा!
+    const btns = Array.from(document.querySelectorAll('button, a'));
+    const match = btns.find(el => (el.innerText || '').trim().toLowerCase().includes(a));
+    if (match) match.click();
+}
+
 
  document.addEventListener('keydown', function(e) {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
@@ -612,15 +624,8 @@ window.triggerKomalRestore = function() {
     ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:2147483647; display:flex; justify-content:center; align-items:center; padding:14px;';
     ov.onclick = e => { if (e.target === ov) ov.remove(); };
 
-    const builtIn = [
-      ['Enter / Shift+Enter', 'अगले / पिछले बॉक्स पर जाएं'],
-      ['Alt + T / Alt + .', 'Three-Dot Tools मेनू (⋮) खोलें'],
-      ['Ctrl + S', 'बिल या पेमेंट Save करें'], ['Ctrl + P', 'Save & Print / PDF करें'],
-      ['Alt + H / M', 'Home खोलें'], ['Alt + S', 'Sales खोलें'], ['Alt + P', 'Purchase खोलें'],
-      ['Alt + I', 'Stock खोलें'], ['Alt + K', 'Statement खोलें'], ['Alt + C', 'Contacts खोलें'],
-      ['Alt + R', 'Record खोलें'], ['Alt + O', 'Overview खोलें'], ['Alt + N', 'नया खाली बिल'],
-      ['Alt + A', 'नई आइटम लाइन (+ Add Row)'], ['Alt + B', 'वापस (Back)'], ['Alt + L', 'ऐप Lock करें (🔒)']
-    ];
+   const builtIn = [];
+
     const customs = getCustomShortcuts();
     const rowsHtml = [
       ...customs.map((c, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 9px;background:#fff7ed;border:1.5px solid #ff9900;border-radius:8px;font-size:12px;"><b style="color:#9a3412;">⭐ ${c.label}</b><span><kbd style="background:#fff;border:1px solid #ff9900;padding:1px 6px;border-radius:5px;font-weight:900;">${c.combo}</kbd> <button type="button" onclick="removeCustomShortcut(${i})" style="background:#fee2e2;color:#dc2626;border:none;border-radius:5px;padding:1px 6px;margin-left:4px;cursor:pointer;font-weight:bold;">✕</button></span></div>`),
@@ -634,7 +639,7 @@ window.triggerKomalRestore = function() {
       </div>
       <div style="background:#fff;border:1.5px solid #f3c3a0;border-radius:12px;padding:10px;margin-bottom:10px;">
         <div style="font-size:12px;font-weight:800;color:#7c2d12;margin-bottom:6px;">➕ अपना नया Shortcut जोड़ें:</div>
-<div style="display:flex;gap:5px;flex-wrap:wrap;">
+<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
     <select id="csMod" style="padding:5px;border:1px solid #f3c3a0;border-radius:7px;font-weight:bold;font-size:12px;">
         <option value="FKEY">F1 - F12 Key</option>
         <option value="Alt+">Alt +</option>
@@ -646,14 +651,28 @@ window.triggerKomalRestore = function() {
         <option value="F7">F7</option><option value="F8">F8</option><option value="F9">F9</option>
         <option value="F10">F10</option><option value="F11">F11</option><option value="F12">F12</option>
     </select>
-    <input type="text" id="csKey" maxlength="1" placeholder="Key" style="display:none;width:54px;padding:5px;border:1px solid #f3c3a0;border-radius:7px;text-align:center;font-weight:bold;font-size:12px;text-transform:uppercase;">
-    <select id="csAct" style="flex:1;padding:5px;border:1px solid #f3c3a0;border-radius:7px;font-weight:bold;font-size:12px;">
-        <option value="sales">Sales खोलें</option><option value="purchase">Purchase खोलें</option><option value="stock">Stock खोलें</option>
-        <option value="statement">Statement खोलें</option><option value="contacts">Contacts खोलें</option><option value="record">Record खोलें</option>
-        <option value="overview">Overview खोलें</option><option value="home">Home खोलें</option><option value="tools">Three-Dot Tools (⋮)</option>
-        <option value="newbill">नया खाली बिल</option><option value="addrow">नई लाइन (+ Row)</option><option value="save">बिल Save करें</option>
-        <option value="print">Save & Print</option><option value="lock">ऐप Lock करें</option>
-    </select>
+    <input type="text" id="csKey" maxlength="1" placeholder="Key" style="display:none;width:48px;padding:5px;border:1px solid #f3c3a0;border-radius:7px;text-align:center;font-weight:bold;font-size:12px;text-transform:uppercase;">
+    <input type="text" id="csTargetInp" list="csActionSuggestions" placeholder="✍️ चुनें या टाइप करें (Back)" style="flex:1;min-width:130px;padding:5px 7px;border:1.5px solid #f3c3a0;border-radius:7px;font-weight:bold;font-size:12px;background:#fff;color:#291004;">
+    <datalist id="csActionSuggestions">
+        <option value="Back (वापस जाएं)">
+        <option value="Home खोलें">
+        <option value="Sales खोलें">
+        <option value="Purchase खोलें">
+        <option value="Sales History खोलें">
+        <option value="Purchase History खोलें">
+        <option value="Stock खोलें">
+        <option value="Statement खोलें">
+        <option value="Contacts खोलें">
+        <option value="Record खोलें">
+        <option value="Overview खोलें">
+        <option value="Analytics खोलें">
+        <option value="Three-Dot Tools (⋮)">
+        <option value="New Bill (नया खाली बिल)">
+        <option value="Add Row (नई लाइन)">
+        <option value="Save (बिल Save करें)">
+        <option value="Save & Print">
+        <option value="Lock (ऐप Lock करें)">
+    </datalist>
     <button type="button" id="csAddBtn" style="background:#ff9900;color:#111827;border:none;border-radius:7px;padding:5px 10px;font-weight:900;font-size:12px;cursor:pointer;">Save</button>
 </div>
 </div>
@@ -664,6 +683,8 @@ document.body.appendChild(ov);
 const modSel = document.getElementById('csMod');
 const fKeySel = document.getElementById('csFKeySel');
 const txtInp = document.getElementById('csKey');
+const targetInp = document.getElementById('csTargetInp');
+
 modSel.onchange = () => {
     const isF = (modSel.value === 'FKEY');
     fKeySel.style.display = isF ? 'inline-block' : 'none';
@@ -676,16 +697,18 @@ document.getElementById('csAddBtn').onclick = () => {
         combo = fKeySel.value;
     } else {
         const k = (txtInp.value || '').trim().toUpperCase();
-        if (!k) { alert('⚠️ कृपया कोई 1 अक्षर या नंबर लिखें!'); return; }
+        if (!k) { alert('⚠️ कृपया बाएं बॉक्स में कोई 1 अक्षर लिखें!'); txtInp.focus(); return; }
         combo = modSel.value + k;
     }
-    const sel = document.getElementById('csAct');
+    const actTxt = (targetInp.value || '').trim();
+    if (!actTxt) { alert('⚠️ कृपया काम चुनें या टाइप करें (जैसे Back)!'); targetInp.focus(); return; }
     const arr = getCustomShortcuts().filter(x => x.combo !== combo);
-    arr.push({ combo, action: sel.value, label: sel.options[sel.selectedIndex].text });
+    arr.push({ combo: combo, action: actTxt, label: actTxt });
     localStorage.setItem(CUSTOM_SC_KEY, JSON.stringify(arr));
-    alert(`✅ नया शॉर्टकट ${combo} सेव हो गया!`);
+    alert(`✅ शॉर्टकट ${combo} -> "${actTxt}" सेव हो गया!`);
     openShortcutHelpModal();
 };
+
 
   };
   window.removeCustomShortcut = function(idx) {
