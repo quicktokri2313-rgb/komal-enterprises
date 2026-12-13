@@ -40,36 +40,36 @@
     else if (act === 'lock' && typeof window.lockShopApp === 'function') window.lockShopApp();
   }
 
-  document.addEventListener('keydown', function(e) {
+ document.addEventListener('keydown', function(e) {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
     const isTyping = (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT');
-    if (e.key === 'F1') { e.preventDefault(); if (window.openShortcutHelpModal) window.openShortcutHelpModal(); return; }
+    const kUpper = (e.key || '').toUpperCase();
 
     for (const cs of getCustomShortcuts()) {
-      const needAlt = cs.combo.startsWith('Alt+'), needCtrl = cs.combo.startsWith('Ctrl+');
-      const mainKey = cs.combo.replace('Alt+', '').replace('Ctrl+', '').toLowerCase();
-      if (e.altKey === needAlt && e.ctrlKey === needCtrl && e.key.toLowerCase() === mainKey) { e.preventDefault(); runShortcutAction(cs.action); return; }
+        if (cs.combo.toUpperCase() === kUpper && !e.altKey && !e.ctrlKey) {
+            e.preventDefault();
+            runShortcutAction(cs.action);
+            return;
+        }
+        const needAlt = cs.combo.startsWith('Alt+'), needCtrl = cs.combo.startsWith('Ctrl+');
+        const mainKey = cs.combo.replace('Alt+', '').replace('Ctrl+', '').toLowerCase();
+        if (e.altKey === needAlt && e.ctrlKey === needCtrl && e.key.toLowerCase() === mainKey) {
+            e.preventDefault();
+            runShortcutAction(cs.action);
+            return;
+        }
+    }
+
+    if (kUpper === 'F1' && !e.altKey && !e.ctrlKey) {
+        e.preventDefault();
+        if (window.openShortcutHelpModal) window.openShortcutHelpModal();
+        return;
     }
 
     if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); runShortcutAction('save'); return; }
     if (e.ctrlKey && e.key.toLowerCase() === 'p') { e.preventDefault(); runShortcutAction('print'); return; }
 
-    if (e.altKey) {
-      const k = e.key.toLowerCase();
-      if (k === 'h' || k === 'm') { e.preventDefault(); runShortcutAction('home'); }
-      else if (k === 'b') { e.preventDefault(); window.history.back(); }
-      else if (k === 's') { e.preventDefault(); runShortcutAction('sales'); }
-      else if (k === 'p') { e.preventDefault(); runShortcutAction('purchase'); }
-      else if (k === 'i') { e.preventDefault(); runShortcutAction('stock'); }
-      else if (k === 'c') { e.preventDefault(); runShortcutAction('contacts'); }
-      else if (k === 'k') { e.preventDefault(); runShortcutAction('statement'); }
-      else if (k === 'r') { e.preventDefault(); runShortcutAction('record'); }
-      else if (k === 'o') { e.preventDefault(); runShortcutAction('overview'); }
-      else if (k === 't' || e.key === '.') { e.preventDefault(); runShortcutAction('tools'); }
-      else if (k === 'l') { e.preventDefault(); runShortcutAction('lock'); }
-      else if (k === 'n') { e.preventDefault(); runShortcutAction('newbill'); }
-      else if (k === 'a') { e.preventDefault(); runShortcutAction('addrow'); }
-    }
+ 
     if (e.key === 'Escape') {
       const m0 = document.getElementById('komalShortcutModal'); if (m0) { m0.remove(); return; }
       const m1 = document.getElementById('komalDeleteModal'); if (m1) { m1.remove(); return; }
@@ -634,33 +634,59 @@ window.triggerKomalRestore = function() {
       </div>
       <div style="background:#fff;border:1.5px solid #f3c3a0;border-radius:12px;padding:10px;margin-bottom:10px;">
         <div style="font-size:12px;font-weight:800;color:#7c2d12;margin-bottom:6px;">➕ अपना नया Shortcut जोड़ें:</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <select id="csMod" style="padding:5px;border:1px solid #f3c3a0;border-radius:7px;font-weight:bold;font-size:12px;"><option value="Alt+">Alt +</option><option value="Ctrl+">Ctrl +</option></select>
-          <input type="text" id="csKey" maxlength="1" placeholder="Key (जैसे Q)" style="width:72px;padding:5px;border:1px solid #f3c3a0;border-radius:7px;text-align:center;font-weight:bold;font-size:12px;text-transform:uppercase;">
-          <select id="csAct" style="flex:1;padding:5px;border:1px solid #f3c3a0;border-radius:7px;font-weight:bold;font-size:12px;">
-            <option value="sales">Sales खोलें</option><option value="purchase">Purchase खोलें</option><option value="stock">Stock खोलें</option>
-            <option value="statement">Statement खोलें</option><option value="contacts">Contacts खोलें</option><option value="record">Record खोलें</option>
-            <option value="overview">Overview खोलें</option><option value="home">Home खोलें</option><option value="tools">Three-Dot Tools (⋮)</option>
-            <option value="newbill">नया खाली बिल</option><option value="addrow">नई लाइन (+ Row)</option><option value="save">बिल Save करें</option>
-            <option value="print">Save & Print</option><option value="lock">ऐप Lock करें</option>
-          </select>
-          <button type="button" id="csAddBtn" style="background:#ff9900;color:#111827;border:none;border-radius:7px;padding:5px 10px;font-weight:900;font-size:12px;cursor:pointer;">Save</button>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:5px;">${rowsHtml}</div>
-    </div>`;
-    document.body.appendChild(ov);
-    document.getElementById('csAddBtn').onclick = () => {
-      const k = (document.getElementById('csKey').value || '').trim().toUpperCase();
-      if (!k) { alert('⚠️ कृपया कोई 1 अक्षर या नंबर लिखें!'); return; }
-      const sel = document.getElementById('csAct');
-      const combo = document.getElementById('csMod').value + k;
-      const arr = getCustomShortcuts().filter(x => x.combo !== combo);
-      arr.push({ combo, action: sel.value, label: sel.options[sel.selectedIndex].text });
-      localStorage.setItem(CUSTOM_SC_KEY, JSON.stringify(arr));
-      alert(`✅ नया शॉर्टकट ${combo} सेव हो गया!`);
-      openShortcutHelpModal();
-    };
+<div style="display:flex;gap:5px;flex-wrap:wrap;">
+    <select id="csMod" style="padding:5px;border:1px solid #f3c3a0;border-radius:7px;font-weight:bold;font-size:12px;">
+        <option value="FKEY">F1 - F12 Key</option>
+        <option value="Alt+">Alt +</option>
+        <option value="Ctrl+">Ctrl +</option>
+    </select>
+    <select id="csFKeySel" style="padding:5px;border:1px solid #ff9900;border-radius:7px;font-weight:900;font-size:12px;background:#fff7ed;">
+        <option value="F1">F1</option><option value="F2" selected>F2</option><option value="F3">F3</option>
+        <option value="F4">F4</option><option value="F5">F5</option><option value="F6">F6</option>
+        <option value="F7">F7</option><option value="F8">F8</option><option value="F9">F9</option>
+        <option value="F10">F10</option><option value="F11">F11</option><option value="F12">F12</option>
+    </select>
+    <input type="text" id="csKey" maxlength="1" placeholder="Key" style="display:none;width:54px;padding:5px;border:1px solid #f3c3a0;border-radius:7px;text-align:center;font-weight:bold;font-size:12px;text-transform:uppercase;">
+    <select id="csAct" style="flex:1;padding:5px;border:1px solid #f3c3a0;border-radius:7px;font-weight:bold;font-size:12px;">
+        <option value="sales">Sales खोलें</option><option value="purchase">Purchase खोलें</option><option value="stock">Stock खोलें</option>
+        <option value="statement">Statement खोलें</option><option value="contacts">Contacts खोलें</option><option value="record">Record खोलें</option>
+        <option value="overview">Overview खोलें</option><option value="home">Home खोलें</option><option value="tools">Three-Dot Tools (⋮)</option>
+        <option value="newbill">नया खाली बिल</option><option value="addrow">नई लाइन (+ Row)</option><option value="save">बिल Save करें</option>
+        <option value="print">Save & Print</option><option value="lock">ऐप Lock करें</option>
+    </select>
+    <button type="button" id="csAddBtn" style="background:#ff9900;color:#111827;border:none;border-radius:7px;padding:5px 10px;font-weight:900;font-size:12px;cursor:pointer;">Save</button>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:5px;">${rowsHtml}</div>
+</div>`;
+document.body.appendChild(ov);
+
+const modSel = document.getElementById('csMod');
+const fKeySel = document.getElementById('csFKeySel');
+const txtInp = document.getElementById('csKey');
+modSel.onchange = () => {
+    const isF = (modSel.value === 'FKEY');
+    fKeySel.style.display = isF ? 'inline-block' : 'none';
+    txtInp.style.display = isF ? 'none' : 'inline-block';
+};
+
+document.getElementById('csAddBtn').onclick = () => {
+    let combo = '';
+    if (modSel.value === 'FKEY') {
+        combo = fKeySel.value;
+    } else {
+        const k = (txtInp.value || '').trim().toUpperCase();
+        if (!k) { alert('⚠️ कृपया कोई 1 अक्षर या नंबर लिखें!'); return; }
+        combo = modSel.value + k;
+    }
+    const sel = document.getElementById('csAct');
+    const arr = getCustomShortcuts().filter(x => x.combo !== combo);
+    arr.push({ combo, action: sel.value, label: sel.options[sel.selectedIndex].text });
+    localStorage.setItem(CUSTOM_SC_KEY, JSON.stringify(arr));
+    alert(`✅ नया शॉर्टकट ${combo} सेव हो गया!`);
+    openShortcutHelpModal();
+};
+
   };
   window.removeCustomShortcut = function(idx) {
     const arr = getCustomShortcuts(); arr.splice(idx, 1);
